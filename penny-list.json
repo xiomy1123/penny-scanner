@@ -3,10 +3,10 @@
  "updated": "2026-12-18",
  "window_days": 30,
  "home_area": {
-  "label": "Annandale",
-  "short": "Annandale",
+  "label": "Alexandria",
+  "short": "Alexandria",
   "state": "VA",
-  "state_name": "Springfield",
+  "state_name": "Virginia",
   "zip": "22151",
   "near_cities": [
    "Springfield, VA",
@@ -57,7 +57,8 @@
     }
    ],
    "note": "Lowe's has no official penny list; at Lowe's most 'penny' items ring up at 2¢.",
-   "stale": false
+   "stale": true,
+   "last_error": "2026-12-18: FetchError: ClearanceFinds Lowe's list: publish date not found"
   },
   "dollar_general": {
    "name": "Dollar General",
