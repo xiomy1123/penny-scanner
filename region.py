@@ -5,10 +5,10 @@ so this is the only place the location lives.
 """
 
 REGION = {
-    "label": "Annandale",
-    "short": "Annandale",
+    "label": "Alexandria",
+    "short": "Alexandria",
     "state": "VA",
-    "state_name": "Springfield",
+    "state_name": "Virginia",
     "zip": "22151",
     # Store locations within roughly 45 minutes of Springfield, written "City, ST" (the format the Lowe's
     # penny list uses; matching is "starts with", case-insensitive). The Lowe's list names the Stockbridge
