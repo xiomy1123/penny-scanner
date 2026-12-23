@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "window_days": 30,
  "home_area": {
   "label": "Alexandria",
@@ -26,9 +26,9 @@
  "stores": {
   "home_depot": {
    "name": "Home Depot",
-   "as_of": "2026-12-22",
-   "fetched": "2026-12-22",
-   "count": 135,
+   "as_of": "2026-12-23",
+   "fetched": "2026-12-23",
+   "count": 132,
    "sources": [
     {
      "name": "PennyCentral",
@@ -45,7 +45,7 @@
   "lowes": {
    "name": "Lowe's",
    "as_of": "2026-12-03",
-   "fetched": "2026-12-22",
+   "fetched": "2026-12-23",
    "count": 47,
    "sources": [
     {
@@ -62,7 +62,7 @@
   "dollar_general": {
    "name": "Dollar General",
    "as_of": "2026-12-22",
-   "fetched": "2026-12-22",
+   "fetched": "2026-12-23",
    "count": 676,
    "sources": [
     {
@@ -595,53 +595,6 @@
    "notes": "",
    "store": "home_depot",
    "id": "hd:277533",
-   "price": 0.01
-  },
-  {
-   "sku": "155180",
-   "sku_display": "155-180",
-   "name": "8 ft. 6-Outlet Surge Protector with 45 Degree Flat Angle Plug, Black",
-   "brand": "Commercial Electric",
-   "model": null,
-   "retail": 14.99,
-   "internet_number": null,
-   "reports": 29,
-   "states": {
-    "FL": 7,
-    "NY": 4,
-    "OH": 2,
-    "AK": 2,
-    "TX": 3,
-    "CO": 1,
-    "IA": 1,
-    "NJ": 2,
-    "KS": 1,
-    "NM": 1,
-    "MD": 1,
-    "CA": 1,
-    "IN": 1,
-    "NH": 1,
-    "NC": 1
-   },
-   "first_reported": "2026-11-05",
-   "last_seen": "2026-11-22",
-   "image": null,
-   "sources": [
-    {
-     "name": "Penny Recon",
-     "url": "https://www.pennyrecon.com/item/155180/"
-    }
-   ],
-   "upc": null,
-   "upc_sources": [],
-   "upc_verified": false,
-   "upc_alt": [],
-   "home_reports": 0,
-   "state_count": 15,
-   "receipt_verified": null,
-   "notes": "",
-   "store": "home_depot",
-   "id": "hd:155180",
    "price": 0.01
   },
   {
@@ -3887,39 +3840,6 @@
    "price": 0.01
   },
   {
-   "sku": "1006710224",
-   "sku_display": "1006-710-224",
-   "name": "T-Post Pulsating Sprinkler",
-   "brand": "Melnor",
-   "model": null,
-   "retail": 8.48,
-   "internet_number": null,
-   "reports": 1,
-   "states": {
-    "IL": 1
-   },
-   "first_reported": "2026-11-22",
-   "last_seen": "2026-11-22",
-   "image": null,
-   "sources": [
-    {
-     "name": "Penny Recon",
-     "url": "https://www.pennyrecon.com/item/1006710224/"
-    }
-   ],
-   "upc": null,
-   "upc_sources": [],
-   "upc_verified": false,
-   "upc_alt": [],
-   "home_reports": 0,
-   "state_count": 1,
-   "receipt_verified": null,
-   "notes": "",
-   "store": "home_depot",
-   "id": "hd:1006710224",
-   "price": 0.01
-  },
-  {
    "sku": "1007316006",
    "sku_display": "1007-316-006",
    "name": "Havenridge 23.2 in. 3-Light Espresso Bronze Hardwired Outdoor Wall Light Lantern Sconce with Clear Glass (1-Pack)",
@@ -4679,39 +4599,6 @@
    "price": 0.01
   },
   {
-   "sku": "1014585143",
-   "sku_display": "1014-585-143",
-   "name": "13 in 1 Multi Tool",
-   "brand": "Anvil",
-   "model": null,
-   "retail": 9.19,
-   "internet_number": null,
-   "reports": 1,
-   "states": {
-    "NY": 1
-   },
-   "first_reported": "2026-11-22",
-   "last_seen": "2026-11-22",
-   "image": null,
-   "sources": [
-    {
-     "name": "Penny Recon",
-     "url": "https://www.pennyrecon.com/item/1014585143/"
-    }
-   ],
-   "upc": null,
-   "upc_sources": [],
-   "upc_verified": false,
-   "upc_alt": [],
-   "home_reports": 0,
-   "state_count": 1,
-   "receipt_verified": null,
-   "notes": "",
-   "store": "home_depot",
-   "id": "hd:1014585143",
-   "price": 0.01
-  },
-  {
    "sku": "1014630066",
    "sku_display": "1014-630-066",
    "name": "Original Equipment 3-in-1 Blade for 21 in. Walk-Behind Lawn Mowers with a Bow-Tie Center Hole OE# 942-0741",
@@ -5050,9 +4937,7 @@
    "retail": 0.0,
    "internet_number": null,
    "reports": 0,
-   "states": {
-    "NJ": 1
-   },
+   "states": {},
    "first_reported": "2026-11-12",
    "last_seen": "2026-11-23",
    "image": null,
@@ -5067,7 +4952,7 @@
    "upc_verified": false,
    "upc_alt": [],
    "home_reports": 0,
-   "state_count": 1,
+   "state_count": 0,
    "receipt_verified": null,
    "notes": "",
    "store": "home_depot",
@@ -7463,7 +7348,7 @@
    "retail": null,
    "first_reported": "2026-12-22",
    "last_seen": "2026-12-22",
-   "image": "https://s7d1.scene7.com/is/image/dolgen/dg-11847401-1?wid=300&hei=300",
+   "image": "https://target.scene7.com/is/image/Target/GUEST_5c94cff3-f29c-4693-9293-54b60d57c207?wid=1000&hei=1000",
    "sources": [
     {
      "name": "Penny General list 2026-12-22",
@@ -7489,7 +7374,7 @@
    "retail": null,
    "first_reported": "2026-12-22",
    "last_seen": "2026-12-22",
-   "image": "https://s7d1.scene7.com/is/image/dolgen/dg-11847501-1?wid=300&hei=300",
+   "image": "https://target.scene7.com/is/image/Target/GUEST_af0bd60d-0b19-40ef-96fe-26dd40ac12f3?wid=1000&hei=1000",
    "sources": [
     {
      "name": "Penny General list 2026-12-22",
@@ -7733,7 +7618,7 @@
    "retail": null,
    "first_reported": "2026-12-22",
    "last_seen": "2026-12-22",
-   "image": "https://s7d1.scene7.com/is/image/dolgen/dg-23160801-1?wid=300&hei=300",
+   "image": "https://i5.walmartimages.com/asr/bb5e4137-e520-414d-93b5-12b87e7b405e.14a9b60efe45003eab56ed6b297749f3.jpeg?odnHeight=450&odnWidth=450&odnBg=ffffff",
    "sources": [
     {
      "name": "Penny General list 2026-12-22",
