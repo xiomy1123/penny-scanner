@@ -1,7 +1,7 @@
-# Penny Scanner (McDonough, GA 30253: Home Depot, Lowe's, Dollar General, Walmart)
+# Penny Scanner (Springfield, VA 22151: Home Depot, Lowe's, Dollar General, Walmart)
 
 Adapted from Code-Monkey-Man/penny-scanner (Clarksville, TN), itself from jbozarth206/penny-scanner (Clermont, FL).
-The location lives in one file: region.py. This copy is set to McDonough / South Metro Atlanta.
+The location lives in one file: region.py. This copy uses a 30-mile straight-line radius around the Census representative point for 22151. The nearby-city list is derived from the 2025 Census Gazetteer, not a precise store-address distance. State-only and national reports are distinct from nearby store-city reports. Dollar General uses a national list unless a source provides exact store evidence. The weekly-source tab separates the newest explicitly dated weekly list from older and aggregator-only leads.
 
 Changes in this copy (November 29, 2026):
 - region.py, labels and the bundled list switched to McDonough, GA.
@@ -17,7 +17,7 @@ Changes in this copy (November 29, 2026):
 2. Unzip this folder somewhere permanent, e.g. Documents\penny-scanner.
 3. Double-click "Start Penny Scanner.bat". It opens http://localhost:8000 in your browser, then refreshes the
    lists (a few minutes; reload the page when the window says Done). Keep that window open while you use it.
-- Type a Lowe's item #, Home Depot SKU or UPC into Scan, or use Deals List -> "Near McDonough".
+- Type a Lowe's item #, Home Depot SKU or UPC into Scan, or use Deals List -> "Within ~30 mi of 22151 (city)".
 - A webcam works for barcode scanning on localhost. Your phone can't use the camera against this PC (browsers
   only allow the camera on https), so for scanning in the store use the GitHub Pages setup below.
 - Manual refresh without the launcher: open a terminal in the folder and run `python update_list.py`.

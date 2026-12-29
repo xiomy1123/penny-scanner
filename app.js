@@ -11,9 +11,18 @@ const STORES = {
   walmart: {name: 'Walmart', tip: 'Walmart clearance is store-specific. Scan it in the Walmart app (Check a price) with your local store selected; that is the price the register uses.'},
 };
 // Home region comes from penny-list.json ("home_area", set in region.py). Defaults match region.py.
-const REGION = {label: 'McDonough / South Metro Atlanta', short: 'McDonough', state: 'GA', state_name: 'Georgia', near_cities: []};
+const REGION = {label: 'Springfield / Northern Virginia', short: 'Springfield', state: 'VA', state_name: 'Virginia', zip:'22151', radius_miles:30, near_cities: [], near_city_miles:{}};
 const storeList = it => it.all_stores || it.home_stores || [];
-const nearHome = it => storeList(it).filter(s => REGION.near_cities.some(c => s.toLowerCase().startsWith(c.toLowerCase())));
+const nearbyCity = raw => {
+  const match=String(raw||'').trim().match(/^(.*?),\s*([A-Z]{2})(?:\s*\(#\d+\))?$/i);
+  if(!match)return null;
+  const state=match[2].toUpperCase(), city=match[1].trim().replace(/^[A-Z]{2}-/i,'');
+  const aliases=[city,city.replace(/^(?:N|S|E|W)\.\s+/i,'')];
+  return REGION.near_cities.find(c=>aliases.some(a=>c.toLowerCase()===(a+', '+state).toLowerCase()))||null;
+};
+const nearHome = it => storeList(it).filter(s=>nearbyCity(s));
+const dgLabel=it=>it.dg_list_status==='weekly'?(it.dg_prior_list?'Weekly list · also last week':'Weekly source list'):it.dg_list_status==='older'?'Older list repeat':'Timing unverified';
+const dgBadge=it=>it.store==='dollar_general'?'<span class="tag">'+esc(dgLabel(it))+'</span>':'';
 const homeReports = it => it.home_reports != null ? it.home_reports : ((it.states || {})[REGION.state] || 0);
 const storeName = k => STORES[k]?.name || k;
 
@@ -47,9 +56,9 @@ const addIdx = (map, key, it) => { if (!key) return; const a = map.get(key) || [
 function applyRegionLabels() {
   const sl = $('#storeLine'); if (sl) sl.textContent = `${REGION.short}, ${REGION.state} · HD · Lowe's · DG · Walmart`;
   const set = (sel, v, t) => { const o = document.querySelector(`${sel} option[value="${v}"]`); if (o) o.textContent = t; };
-  set('#sort', 'fl', `${REGION.state_name} first`);
-  set('#filter', 'fl', `${REGION.state_name} reports`);
-  set('#filter', 'near', `Near ${REGION.short}`);
+  set('#sort', 'fl', 'Nearby first');
+  set('#filter', 'fl', `${REGION.state_name} reports (state only)`);
+  set('#filter', 'near', `Within ~${REGION.radius_miles} mi of ${REGION.zip} (city)`);
 }
 async function loadData() {
   try {
@@ -59,6 +68,7 @@ async function loadData() {
   Object.assign(REGION, state.data.home_area || {});
   applyRegionLabels();
   state.items = state.data.items || [];
+  if(state.store==='dollar_general')$('#filter').value='dg_weekly';
   for (const it of state.items) {
     it.store = it.store || 'home_depot';
     it.id = it.id || `${it.store}:${it.sku || it.upc || it.name}`;
@@ -114,7 +124,7 @@ function itemCard(it, how) {
   return `<div class="item">
    ${it.image ? `<img src="${esc(it.image)}" alt="" style="float:right;width:84px;height:84px;object-fit:contain;background:#fff;border-radius:10px;margin-left:10px" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
    <div>${storeTag(it.store)}<span class="small mut">${esc(it.brand || it.category || '')}</span></div><h3>${esc(it.name)}</h3>
-   <div>${near.length ? `<span class="tag near">Near ${esc(REGION.short)}: ${esc(near.join('; '))}</span>` : ''}${homeReports(it) ? `<span class="tag fl">${esc(REGION.state)} × ${homeReports(it)}</span>` : ''}${ago > 14 ? `<span class="tag old">older lead: last seen ${ago}d ago</span>` : ''}${it.receipt_verified ? `<span class="tag rc">Receipt-checked</span>` : ''}${it.upc_verified ? '<span class="tag ok">UPC verified</span>' : ''}</div>
+   <div>${near.length ? `<span class="tag near">Nearby city: ${esc(near.join('; '))}</span>` : ''}${dgBadge(it)}${homeReports(it) ? `<span class="tag fl">${esc(REGION.state)} × ${homeReports(it)}</span>` : ''}${ago > 14 ? `<span class="tag old">older lead: last seen ${ago}d ago</span>` : ''}${it.receipt_verified ? `<span class="tag rc">Receipt-checked</span>` : ''}${it.upc_verified ? '<span class="tag ok">UPC verified</span>' : ''}</div>
    <div class="kv" style="margin-top:8px;clear:both">
     ${it.sku ? `<b>${codeLabel}</b><span><code>${esc(it.sku_display || it.sku)}</code></span>` : ''}
     ${it.model ? `<b>Model</b><span><code>${esc(it.model)}</code></span>` : ''}
@@ -122,6 +132,8 @@ function itemCard(it, how) {
     ${priceLine(it)}
     ${it.reports != null ? `<b>Reports</b><span>${it.reports ?? '—'}${it.state_count != null ? ` in ${it.state_count} states` : ''}</span>` : ''}
     ${states ? `<b>States</b><span class="small">${esc(states)}</span>` : ''}
+    ${it.store==='dollar_general'?`<b>List status</b><span>${esc(dgLabel(it))} · national, not local register verification</span>`:''}
+    ${near.length?`<b>Approx. city distance</b><span class="small">${esc(near.map(s=>s+' ('+(REGION.near_city_miles[nearbyCity(s)]??'unknown')+' mi)').join('; '))}</span>`:''}
     ${(it.home_stores || []).length ? `<b>${esc(REGION.state)} stores</b><span class="small">${esc(it.home_stores.join('; '))}</span>` : ''}
     <b>${it.store === 'dollar_general' ? 'Listed' : 'Last seen'}</b><span>${fmtDate(seen(it))}${it.last_seen && ago != null ? ` (${ago === 0 ? 'today' : ago + 'd ago'})` : (it.listed && !it.last_seen ? ' (list date; report date not given)' : '')}</span>
     ${it.first_reported && it.first_reported !== it.last_seen ? `<b>First seen</b><span>${fmtDate(it.first_reported)}</span>` : ''}
@@ -234,6 +246,10 @@ function renderList() {
     if (f === 'upc' && !it.upc) return false;
     if (f === 'rc' && !it.receipt_verified) return false;
     if (f === 'near' && !nearHome(it).length) return false;
+    if (f === 'dg_weekly' && (it.store!=='dollar_general'||it.dg_list_status!=='weekly')) return false;
+    if (f === 'dg_other' && (it.store!=='dollar_general'||it.dg_list_status==='weekly')) return false;
+    if (f === 'dg_weekly_new' && (it.store!=='dollar_general'||it.dg_list_status!=='weekly'||it.dg_prior_list)) return false;
+    if (f === 'dg_weekly_repeat' && (it.store!=='dollar_general'||it.dg_list_status!=='weekly'||!it.dg_prior_list)) return false;
     if (!q) return true;
     const hay = `${it.name} ${it.brand || ''} ${it.sku_display || ''} ${it.model || ''} ${it.category || ''} ${(it.aka || []).join(' ')} ${storeName(it.store)}`.toLowerCase();
     return hay.includes(q) || (qd.length >= 3 && (digits(it.sku).includes(qd) || digits(it.upc).includes(qd)));
@@ -257,12 +273,14 @@ function renderList() {
     ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='icon-192.png'">` : '<img alt="" src="icon-192.png">'}
     <div style="min-width:0"><div class="t">${esc(it.name)}</div>
     <div class="m">${it.sku_display || it.sku ? `<code>${esc(it.sku_display || it.sku)}</code> · ` : ''}${it.upc ? `UPC <code>${esc(it.upc)}</code> · ` : ''}${isClearance(it) ? `<b style="color:var(--ok)">${money(it.price)}</b>${it.retail != null ? ` (was ${money(it.retail)})` : ''}` : `${it.retail != null ? money(it.retail) + ' → ' : ''}${cents(it.price ?? 0.01)}`}${it.reports ? ` · ${it.reports} reports${it.state_count ? ' / ' + it.state_count + ' states' : ''}` : ''} · ${fmtDate(seen(it))}</div>
-    <div>${storeTag(it.store)}${nearHome(it).length ? `<span class="tag near">Near ${esc(REGION.short)}</span>` : ''}${homeReports(it) ? `<span class="tag fl">${esc(REGION.state)} × ${homeReports(it)}</span>` : ''}${it.receipt_verified ? '<span class="tag rc">Receipt</span>' : ''}${it.upc ? '<span class="tag">UPC</span>' : ''}${daysAgo(it.last_seen) > 14 ? `<span class="tag old">not seen in ${daysAgo(it.last_seen)}d</span>` : ''}</div></div></div>`).join('');
+    <div>${storeTag(it.store)}${nearHome(it).length ? `<span class="tag near">Nearby city</span>` : ''}${dgBadge(it)}${homeReports(it) ? `<span class="tag fl">${esc(REGION.state)} × ${homeReports(it)}</span>` : ''}${it.receipt_verified ? '<span class="tag rc">Receipt</span>' : ''}${it.upc ? '<span class="tag">UPC</span>' : ''}${daysAgo(it.last_seen) > 14 ? `<span class="tag old">not seen in ${daysAgo(it.last_seen)}d</span>` : ''}</div></div></div>`).join('');
 }
 $('#list').addEventListener('click', e => { const r = e.target.closest('[data-id]'); if (!r) return; const it = state.byId.get(r.dataset.id); setTab('scan'); showResult({status: 'match', item: it, matches: [{item: it, how: 'list'}], how: 'list', code: it.upc || it.sku || ''}); });
 ['input', 'change'].forEach(ev => { $('#search').addEventListener(ev, renderList); $('#sort').addEventListener(ev, renderList); $('#filter').addEventListener(ev, renderList); });
 function setStore(k) {
   state.store = STORES[k] || k === 'all' ? k : 'all';
+  if(state.store==='dollar_general')$('#filter').value='dg_weekly';
+  else if($('#filter').value.startsWith('dg_'))$('#filter').value='all';
   document.querySelectorAll('#storeSeg button').forEach(b => b.classList.toggle('on', b.dataset.store === state.store));
   try { localStorage.setItem('pennyStore', state.store); } catch (_) {}
   renderList();

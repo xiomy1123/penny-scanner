@@ -85,17 +85,25 @@ def _pg_cards(page):
 
 
 def _ppm(page):
-    """PennyPinchinMom: <h2>Dollar General Penny List October 20, 2026</h2><ul><li>Name UPC: 0123…</li>"""
-    m = re.search(r"<h2[^>]*>\s*Dollar General Penny List ([A-Z][a-z]+ \d{1,2}, \d{4})\s*</h2>(.*?)</ul>", page, re.S)
-    if not m:
+    """Read only the newest explicitly dated weekly section, not its archived sections."""
+    headings = []
+    for m in re.finditer(r"<h([2-4])[^>]*>(.*?)</h\1>", page, re.S | re.I):
+        title = text(m.group(2))
+        if re.match(r"^Dollar General Penny List\b", title, re.I):
+            date = parse_long_date(title)
+            if date:
+                headings.append((m, date))
+    if not headings:
         return None, []
-    date = parse_long_date(m.group(1))
+    heading, date = headings[0]
+    stop = headings[1][0].start() if len(headings) > 1 else len(page)
+    section = page[heading.end():stop]
     rows = []
-    for li in re.findall(r"<li[^>]*>(.*?)</li>", m.group(2), re.S):
+    for li in re.findall(r"<li[^>]*>(.*?)</li>", section, re.S | re.I):
         t = text(li)
-        mm = re.match(r"(.*?)\s*UPC:\s*(\d{8,14}|Not provided)?", t)
-        if mm:
-            rows.append({"name": mm.group(1).strip(), "upc": mm.group(2) if mm.group(2) and mm.group(2)[0].isdigit() else None})
+        mm = re.search(r"^(.*?)\s*UPC:\s*(\d{8,14}|Not provided)(?!\d)", t, re.I)
+        if mm and mm.group(1).strip():
+            rows.append({"name": mm.group(1).strip(), "upc": mm.group(2) if mm.group(2).isdigit() else None})
     return date, rows
 
 
@@ -114,7 +122,7 @@ def _gnd(page):
 
 def fetch_dollar_general(today, offline=False, max_age_days=14):
     idx = fetch(PG_BASE + "/lists", "dg_pg_lists.html", offline)
-    dates = sorted(set(re.findall(r'href="/lists/(\d{4}-\d{2}-\d{2})"', idx)), reverse=True)
+    dates = sorted({d for d in re.findall(r'href="/lists/(\d{4}-\d{2}-\d{2})"', idx) if d <= today.isoformat()}, reverse=True)
     if not dates:
         raise FetchError("Penny General list index: no list dates found (layout changed?)")
     newest = dt.date.fromisoformat(dates[0])
@@ -127,6 +135,8 @@ def fetch_dollar_general(today, offline=False, max_age_days=14):
     week = [d for d in dates if dt.date.fromisoformat(d) >= week_start]
 
     merged, order = {}, []
+    previous_keys = None
+    previous_date = None
 
     def key_for(upc, sku, name):
         if upc:
@@ -137,14 +147,16 @@ def fetch_dollar_general(today, offline=False, max_age_days=14):
             return "s" + digits(sku)
         return "n" + norm_name(name)
 
-    def add(name, upc, sku, date, src_name, src_url, image=None):
+    def add(name, upc, sku, date, src_name, src_url, image=None, weekly_source=False):
         k = key_for(upc, sku, name)
         it = merged.get(k)
         if not it:
             it = merged[k] = {"store": "dollar_general", "name": name, "aka": [], "upc": None, "sku": None,
                               "price": 0.01, "retail": None, "first_reported": date, "last_seen": date,
-                              "image": None, "sources": []}
+                              "image": None, "sources": [], "dg_weekly_source": False}
             order.append(k)
+        if weekly_source:
+            it["dg_weekly_source"] = True
         if upc and not it["upc"]:
             it["upc"] = upc
         if sku and not it["sku"]:
@@ -158,6 +170,19 @@ def fetch_dollar_general(today, offline=False, max_age_days=14):
         if not any(s["url"] == src_url for s in it["sources"]):
             it["sources"].append({"name": src_name, "url": src_url, "date": date})
 
+    # The aggregator republishes older entries under the latest list date.
+    # Compare the previous available week's published list; absence is not proof of a new penny.
+    earlier = [d for d in dates if dt.date.fromisoformat(d) < week_start]
+    if earlier:
+        previous_date = earlier[0]
+        prior_url = f"{PG_BASE}/lists/{previous_date}"
+        try:
+            prior = _pg_cards(fetch(prior_url, f"dg_pg_{previous_date}.html", offline))
+            if prior:
+                previous_keys = {key_for(digits(c.get("upc")) or None, digits(c.get("sku")) or None, text(c.get("name")))
+                                 for c in prior if c.get("type") == "penny"}
+        except FetchError:
+            pass
     sources = []
     for d in week:
         url = f"{PG_BASE}/lists/{d}"
@@ -185,12 +210,21 @@ def fetch_dollar_general(today, offline=False, max_age_days=14):
             print(f"  DG note: {nm} list is dated {date}, before this penny week - skipped")
             continue
         for r in rows:
-            add(r["name"], r["upc"], None, date, f"{nm} ({date})", url)
+            add(r["name"], r["upc"], None, date, f"{nm} ({date})", url, weekly_source=True)
         sources.append({"name": f"{nm} penny list {date}", "url": url, "date": date, "items": len(rows)})
 
     items = []
     for k in order:
         it = merged[k]
+        prior_seen = None if previous_keys is None else k in previous_keys
+        it["dg_prior_list"] = previous_date if prior_seen else None
+        if prior_seen:
+            it["first_reported"] = min(it["first_reported"], previous_date)
+            prior_url = f"{PG_BASE}/lists/{previous_date}"
+            it["sources"].append({"name": f"Penny General earlier list {previous_date}", "url": prior_url, "date": previous_date})
+        it["dg_list_status"] = ("weekly" if it["dg_weekly_source"] else
+                                "older" if prior_seen else "unverified")
+        it["dg_week_start"] = tuesday.isoformat()
         it["source_count"] = len({s["name"].split(" ")[0] for s in it["sources"]})
         it["id"] = "dg:" + (digits(it["upc"]) or it["sku"] or norm_name(it["name"]))
         it["sku_display"] = it["sku"] or ""
@@ -199,7 +233,7 @@ def fetch_dollar_general(today, offline=False, max_age_days=14):
     if len(items) < 3:
         raise FetchError(f"Dollar General: only {len(items)} items parsed")
     return {"items": items, "sources": sources, "as_of": max(s["date"] for s in sources),
-            "note": f"Current DG penny week starting {tuesday.isoformat()} (Tuesday)."}
+            "note": f"DG week starting {tuesday.isoformat()}. Weekly list, older repeats and unverified-age aggregator leads are separate. National reports; no exact local price or stock."}
 
 
 # =====================================================================================

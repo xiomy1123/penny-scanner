@@ -60,7 +60,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:#ffcf99}
 </style>
 </head>
 <body>
-<div style="position:sticky;top:0;z-index:5"><header><div><h1>🪙 Penny Scanner</h1><small id="storeLine">McDonough, GA · HD · Lowe&#39;s · DG · Walmart</small></div><small id="updated">loading…</small></header>
+<div style="position:sticky;top:0;z-index:5"><header><div><h1>🪙 Penny Scanner</h1><small id="storeLine">Springfield, VA · HD · Lowe&#39;s · DG · Walmart</small></div><small id="updated">loading…</small></header>
 <nav><button id="tabScan" class="on">Scan</button><button id="tabList">Deals List</button></nav></div>
 <main>
  <section id="scanView">
@@ -82,8 +82,8 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:#ffcf99}
   <input id="search" type="search" placeholder="Search name, brand, SKU, UPC…" style="margin-top:8px">
   <div id="storeNote" class="small mut" style="margin-top:8px"></div>
   <div class="row" style="margin-top:8px">
-   <select id="sort"><option value="recent">Last seen</option><option value="reports">Most reports</option><option value="fl">Georgia first</option><option value="price">Highest retail</option><option value="store">Store</option><option value="name">Name A–Z</option></select>
-   <select id="filter"><option value="all">All items</option><option value="fl">Georgia reports</option><option value="upc">Has UPC</option><option value="rc">Receipt-checked (HD)</option><option value="near">Near McDonough</option></select>
+   <select id="sort"><option value="recent">Last seen</option><option value="reports">Most reports</option><option value="fl" selected>Nearby first</option><option value="price">Highest retail</option><option value="store">Store</option><option value="name">Name A–Z</option></select>
+   <select id="filter"><option value="all">All items</option><option value="fl">Virginia reports (state only)</option><option value="upc">Has UPC</option><option value="rc">Receipt-checked (HD)</option><option value="near">Within ~30 mi of 22151 (city)</option><option value="dg_weekly">DG weekly source list</option><option value="dg_weekly_new">DG weekly · not on prior list</option><option value="dg_weekly_repeat">DG weekly · also prior list</option><option value="dg_other">Dollar General older / unverified</option></select>
   </div>
   <div id="count" class="small mut" style="margin:10px 0 0"></div>
   <div id="list"></div>
